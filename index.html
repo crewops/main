@@ -37,7 +37,7 @@ input:focus,select:focus,textarea:focus{border-color:#6366f1;box-shadow:0 0 0 3p
 .evn{background:#f5f3ff;border:1px solid #e0e7ff;border-radius:10px;padding:12px 16px;margin-bottom:14px;text-align:center;font-size:14px;color:#6366f1;font-weight:600}
 table{width:100%;border-collapse:collapse;font-size:13px}th{background:#f8fafc;padding:10px 8px;text-align:left;color:#64748b;font-weight:600;position:sticky;top:0;border-bottom:2px solid #e2e8f0}
 td{padding:10px 8px;border-bottom:1px solid #f1f5f9}
-.comment-box{background:#f8fafc;border-radius:8px;padding:10px 12px;font-size:13px;color:#64748b;margin-bottom:8px;border:1px solid #e2e8f0;word-break:break-word}
+.comment-box{background:#f8fafc;border-radius:8px;padding:10px 12px;font-size:13px;color:#64748b;margin-bottom:8px;border:1px solid #e2e8f0;word-break:break-word;white-space:pre-line}
 .col-h{display:flex;justify-content:space-between;align-items:center;cursor:pointer;padding:14px 18px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:8px;user-select:none}
 .col-h h2{margin:0;font-size:14px;color:#334155}.col-h .arr{color:#94a3b8;font-size:12px;transition:transform .2s}.col-h.open .arr{transform:rotate(180deg)}.col-b{display:none;margin-bottom:12px}.col-b.open{display:block}
 .qr-frame{display:inline-block;padding:16px;background:#fff;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.08);border:1px solid #e2e8f0}
@@ -137,7 +137,7 @@ html,body{overscroll-behavior-y:contain}
 
 <div id="mode-dur" style="display:none">
  <div class="tab-bar"><button class="tab-btn active" id="dt-find" onclick="dTab('find')">🔍 Find Crew</button><button class="tab-btn" id="dt-tag" onclick="dTab('tag')">🏷️ Tag</button></div>
- <div id="dtab-find"><div class="card"><h2>Filter</h2><select id="df-pos" onchange="filterDE()"><option value="">All Positions</option></select><select id="df-sec" onchange="filterDE()"><option value="">All Sections</option></select><select id="df-lvl" onchange="filterDE()"><option value="">All Levels</option></select></div><div class="card"><div id="de-list"><div class="loading">Select filters</div></div></div></div>
+ <div id="dtab-find"><div class="card"><h2>Find Crew</h2><input type="text" id="df-q" placeholder="Name / IC / tag" oninput="filterDE()"><select id="df-pos" onchange="filterDE()"><option value="">All Positions</option></select><select id="df-sec" onchange="filterDE()"><option value="">All Sections</option></select><select id="df-lvl" onchange="filterDE()"><option value="">All Levels</option></select></div><div class="card"><div id="de-list"><div class="loading">Type a name or select filters</div></div></div></div>
  <div id="dtab-tag" style="display:none">
   <div class="card"><h2>Search by Tag</h2><input type="text" id="inp-dtag" placeholder="Tag Number" onkeydown="if(event.key==='Enter')tagSearch()"><button class="btn btn-primary" onclick="tagSearch()">Search</button></div>
   <div id="tag-result" style="display:none"></div>
@@ -169,8 +169,8 @@ html,body{overscroll-behavior-y:contain}
 <div class="col-h" onclick="tog(this,'cp')"><h2>📊 Position Breakdown</h2><span class="arr">▼</span></div>
 <div id="cp" class="col-b"><div class="card" style="margin-top:0"><div class="tab-bar" style="margin-bottom:12px"><button class="tab-btn active" id="pv-in" onclick="posView('in')">✅ Check-In</button><button class="tab-btn" id="pv-out" onclick="posView('out')">🔄 Check-Out</button></div><div id="pos-list"></div></div></div>
 
-<div class="col-h" onclick="tog(this,'ct')"><h2>🏷️ Tag Search / Comment</h2><span class="arr">▼</span></div>
-<div id="ct" class="col-b"><div class="card" style="margin-top:0"><div style="display:flex;gap:8px"><input type="text" id="inp-atag" placeholder="Tag" style="flex:1"><button class="btn btn-primary btn-sm" style="padding:14px 20px" onclick="adminTagSearch()">Search</button></div><div id="atag-r" style="display:none"></div></div></div>
+<div class="col-h" onclick="tog(this,'ct')"><h2>🔍 Find Crew / Comment / Blacklist</h2><span class="arr">▼</span></div>
+<div id="ct" class="col-b"><div class="card" style="margin-top:0"><div style="display:flex;gap:8px"><input type="text" id="inp-atag" placeholder="Name / IC / phone / tag" onkeydown="if(event.key==='Enter')adminFind()" style="flex:1"><button class="btn btn-primary btn-sm" style="padding:14px 20px" onclick="adminFind()">Search</button></div><div id="atag-r" style="display:none"></div></div></div>
 
 <div class="col-h" onclick="tog(this,'cr')"><h2>🔄 Replace Crew</h2><span class="arr">▼</span></div>
 <div id="cr" class="col-b"><div class="card" style="margin-top:0"><input type="text" id="r-oic" placeholder="Original crew IC"><input type="text" id="r-opos" placeholder="Position (only if this IC has 2+ positions)"><input type="text" id="r-nn" placeholder="Replacement name"><input type="text" id="r-nic" placeholder="Replacement IC"><input type="text" id="r-nph" placeholder="Replacement phone"><input type="text" id="r-nts" placeholder="T-Shirt size"><input type="text" id="r-ref" placeholder="Referral"><div id="r-msg" class="alert" style="display:none"></div><button id="btn-replace" class="btn btn-danger" onclick="doReplace()">Confirm Replacement</button></div></div>
@@ -202,7 +202,7 @@ html,body{overscroll-behavior-y:contain}
 
 <div id="qr-tmp" style="display:none"></div>
 <div id="popup" class="popup"></div>
-<div id="footer-copyright" class="no-print" style="text-align:center;padding:16px 12px 24px;font-size:11px;color:#94a3b8">© 2026 Dream Vitae Management · Event Management System · v9</div>
+<div id="footer-copyright" class="no-print" style="text-align:center;padding:16px 12px 24px;font-size:11px;color:#94a3b8">© 2026 Dream Vitae Management · Event Management System · v9.3</div>
 
 <script>
 const API='https://script.google.com/macros/s/AKfycbxVXyMn-byyUMFy8nTBMGjEUTahSO9jWav9n7mhWAfrKSOYVmX3nyVEW4cfurAAIcxT-Q/exec';
@@ -210,7 +210,7 @@ const $=id=>document.getElementById(id),el=$;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let E={c:'',n:'',ct:'',at:'',who:''},D=[],Tags={},CO=false,RT=true,AC=[],AK='',AI='',TK='',scn=null,paused=false,syncing=false,SHOWALL=false,PV='in',_t,lastT='',lastAt=0,actx=null;
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const nic=ic=>{const s=String(ic==null?'':ic).replace(/[-\s]/g,'');return/^\d{11}$/.test(s)?'0'+s:s};
+const nic=ic=>{const s=String(ic==null?'':ic).replace(/[-\s]/g,'');return /^\d{9,11}$/.test(s)?s.padStart(12,'0'):s};
 const fmtIC=ic=>{const s=nic(ic);return s.length===12?s.slice(0,6)+'-'+s.slice(6,8)+'-'+s.slice(8):s};
 const maskIC=ic=>{const s=nic(ic);return s.length>4?'••••••••'+s.slice(-4):s};
 function fmtPhone(ph){let s=String(ph||'').trim();if(!s||s==='0'||s==='null')return'-';if(/^[1-9]/.test(s)&&s.length>=9&&s.length<=10)s='0'+s;return s}
@@ -221,9 +221,11 @@ const tagN=t=>String(t||'').trim().toUpperCase().replace(/\s+/g,' ').replace(/(\
 let busy=false;
 const fmtTime=t=>!t||t==='-'?'-':t;
 
+let DEV='';try{DEV=localStorage.getItem('dev')||Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('dev',DEV)}catch(e){}
+
 // ===== network: POST (nothing sensitive in the URL). Throws on network error / timeout =====
 async function api(a,p={},ms=20000){const c=new AbortController(),tm=setTimeout(()=>c.abort(),ms);
- try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:a,data:p}),signal:c.signal});return await r.json()}finally{clearTimeout(tm)}}
+ try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:a,data:{...p,dev:DEV}}),signal:c.signal});return await r.json()}finally{clearTimeout(tm)}}
 
 // ===== UI helpers =====
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');if(id!=='s-counter')stopCam();if(id==='s-role'||id==='s-home')clearSession();$('footer-copyright').style.display=id==='s-export'?'none':'block'}
@@ -253,8 +255,8 @@ async function flush(){
    try{r=await api('batchSync',{eventCode:E.c,token:E.ct,operations:b},30000)}catch(e){setOff(true);break}
    if(!r.success){if(r.code==='AUTH')authLost();break}
    setOff(false);const done=new Set(),f=getF();
-   r.results.forEach(x=>{if(!x.success){const op=b.find(o=>o.id===x.id),c=op&&findKey(op.data.key);f.push({id:x.id,name:c?c.name:'?',msg:x.message});if(c&&op.action==='checkIn'){c.status='pending';c.tag='';delete Tags[tagN(op.data.tag)]}}done.add(x.id)});
-   if(!done.size)break;lsSet('of_'+E.c,f);saveQ(getQ().filter(o=>!done.has(o.id)));persistD()}}
+   r.results.forEach(x=>{if(x.code==='RETRY')return;if(!x.success){const op=b.find(o=>o.id===x.id),c=op&&findKey(op.data.key);f.push({id:x.id,name:c?c.name:'?',msg:x.message});if(c&&op.action==='checkIn'){c.status='pending';c.tag='';delete Tags[tagN(op.data.tag)]}}done.add(x.id)});
+   if(!done.size)break;lsSet('of_'+E.c,f);saveQ(getQ().filter(o=>!done.has(o.id)));persistD();if(r.results.some(x=>x.code==='RETRY'))break}}
  finally{syncing=false;renderSync()}}
 setInterval(()=>{if(E.ct)flush()},20000);
 addEventListener('online',()=>{popup('🌐 Back online','#10b981');flush()});addEventListener('offline',()=>setOff(true));
@@ -266,7 +268,7 @@ setInterval(()=>{const a=document.querySelector('.screen.active');if(!a||documen
 async function doVerify(){const c=$('inp-ec').value.trim().toUpperCase();if(!c)return mg('err-home','Enter event code','error');mg('err-home','Verifying...','info');
  try{const r=await api('verifyEventCode',{eventCode:c});if(r.success){if(E.c!==r.eventCode)D=[];E.c=r.eventCode;E.n=r.eventName;localStorage.setItem('lastEC',E.c);$('lbl-role').textContent='📅 '+E.n;show('s-role');hd('err-home')}else mg('err-home',r.message,'error')}
  catch(e){mg('err-home','No connection. Try again.','error')}}
-function go(r){const l='📅 '+E.n;if(r==='crew'){$('lbl-crew').textContent=l;show('s-crew1')}else if(r==='counter'){$('lbl-clogin').textContent=l;$('inp-who').value=localStorage.getItem('who')||'';show('s-clogin')}else{$('lbl-alogin').textContent=l;show('s-alogin')}}
+function go(r){const l='📅 '+E.n;if(r==='crew'){$('lbl-crew').textContent=l;show('s-crew1')}else if(r==='counter'){$('lbl-clogin').textContent=l;$('inp-who').value=localStorage.getItem('who')||'';show('s-clogin');const n=getQ().length;if(n)mg('err-clogin',n+' record(s) waiting — log in to upload them','warn');else hd('err-clogin')}else{$('lbl-alogin').textContent=l;show('s-alogin')}}
 
 // ===== crew =====
 async function crewLogin(){const ic=$('inp-ic').value.trim();if(!ic)return mg('err-crew','Enter IC','error');mg('err-crew','Looking up...','info');
@@ -334,7 +336,7 @@ async function doIn(){if(busy)return;const k=$('cinfo').dataset.k,c=findKey(k);i
  const tu=tagN(tag);if(RT&&Tags[tu]&&Tags[tu]!==c.name){bad('Tag in use');return mg('ci-result','Tag "'+tag+'" already used by '+Tags[tu]+'!','error')}
  busy=true;$('btn-cin').disabled=true;mg('ci-result','Saving...','info');
  const ct=myTime(),op=enq('checkIn',{key:k,ic:c.ic,tag,cmt,ct});
- c.status='checked_in';c.tag=tag;c.cin=ct;if(tag)Tags[tu]=c.name;persistD();
+ c.status='checked_in';c.tag=tag;c.cin=ct;if(cmt)c.cmt=[c.cmt,noteLine(ct,cmt)].filter(Boolean).join('\n');if(tag)Tags[tu]=c.name;persistD();
  await Promise.race([flush(),new Promise(r=>setTimeout(r,5000))]);   // online: answer in ~1-2s; bad network: stays queued
  busy=false;$('btn-cin').disabled=false;
  const f=getF(),i=f.findIndex(x=>x.id===op.id);
@@ -344,20 +346,28 @@ function doOut(){const k=$('cinfo').dataset.k,c=findKey(k);if(!c||c.status!=='ch
  const ct=myTime();enq('checkOut',{key:k,ic:c.ic,ct});c.status='checked_out';c.cout=ct;persistD();ok('🔄 '+c.name+' out');nextCrew();flush()}
 async function doCmt(role){const adm=role==='admin',inp=$(adm?'adm-ncmt':'inp-ncmt'),res=adm?'adm-cmsg':'ci-result',comment=inp.value.trim();
  if(!comment)return mg(res,'Write a comment','error');
- if(adm){try{const r=await api('addComment',{eventCode:E.c,key:AK,comment,token:E.at});mg(res,r.message,r.success?'success':'error');if(r.success)inp.value=''}catch(e){mg(res,'No connection — try again','error')}return}
- const k=$('cinfo').dataset.k;enq('addComment',{key:k,comment});const c=findKey(k);if(c)c.cmt=(c.cmt?c.cmt+' | ':'')+comment;persistD();inp.value='';mg(res,'💬 Saved','success');flush()}
+ if(adm){try{const r=await api('addComment',{eventCode:E.c,key:AK,comment,ct:myTime(),token:E.at});mg(res,r.message,r.success?'success':'error');if(r.success)inp.value=''}catch(e){mg(res,'No connection — try again','error')}return}
+ saveNote();mg(res,'💬 Saved','success')}
+const noteLine=(t,x)=>'['+t.slice(0,16)+' '+E.who+'] '+x;
+function saveNote(){const inp=$('inp-ncmt'),x=inp.value.trim(),k=$('cinfo').dataset.k,c=findKey(k);if(!x||!c||$('f-cmt').style.display==='none')return;
+ const ct=myTime();enq('addComment',{key:k,comment:x,ct});c.cmt=[c.cmt,noteLine(ct,x)].filter(Boolean).join('\n');inp.value='';persistD();
+ const o=$('ci-oldcmt');o.style.display='block';o.textContent='📝 '+c.cmt;flush()}
 
-function counterBack(){if($('cinfo').style.display!=='none'){nextCrew();return}if($('multi').style.display!=='none'){$('multi').style.display='none';return}show('s-role')}
-function nextCrew(){$('cinfo').style.display='none';$('multi').style.display='none';['inp-tagnum','inp-cmt','inp-ncmt','inp-mic'].forEach(id=>{$(id).value=''});
- if($('t-scan').classList.contains('active')&&$('mode-pre').style.display!=='none'){mg('scan-msg','📷 Ready — point at next QR code','info');startCam()}}
+async function counterBack(){if($('cinfo').style.display==='block'){nextCrew();return}if($('multi').style.display!=='none'){$('multi').style.display='none';return}
+ if(getQ().length){popup('Uploading...','#f59e0b');await Promise.race([flush(),new Promise(r=>setTimeout(r,5000))]);
+  const n=getQ().length;if(n&&!confirm(n+' record(s) NOT uploaded yet. They stay on this phone and upload only after you log in again. Leave anyway?'))return}
+ show('s-role')}
+function nextCrew(){saveNote();$('cinfo').style.display='none';$('multi').style.display='none';['inp-tagnum','inp-cmt','inp-ncmt','inp-mic'].forEach(id=>{$(id).value=''});
+ if($('t-scan').classList.contains('active')&&$('mode-pre').style.display!=='none'){mg('scan-msg','📷 Ready — point at next QR code','info');startCam()}else if($('mode-dur').style.display!=='none'&&['df-q','df-pos','df-sec','df-lvl'].some(i=>$(i).value))filterDE()}
 
 function populateDE(){const u=f=>[...new Set(D.map(c=>c[f]).filter(Boolean))].sort(),o=(a,l)=>'<option value="">'+l+'</option>'+a.map(v=>'<option>'+esc(v)+'</option>').join('');
- $('df-pos').innerHTML=o(u('position'),'All Positions');$('df-sec').innerHTML=o(u('section'),'All Sections');$('df-lvl').innerHTML=o(u('level'),'All Levels')}
-function filterDE(){const p=$('df-pos').value,s=$('df-sec').value,l=$('df-lvl').value,f=D.filter(c=>(!p||c.position===p)&&(!s||c.section===s)&&(!l||c.level===l)&&c.status!=='absent');
+ [['df-pos','position','All Positions'],['df-sec','section','All Sections'],['df-lvl','level','All Levels']].forEach(([id,f,l])=>{const s=$(id),v=s.value;s.innerHTML=o(u(f),l);s.value=v;if(s.selectedIndex<0)s.value=''});
+ $('dt-tag').style.display=RT?'':'none';if(!RT)dTab('find');if(['df-q','df-pos','df-sec','df-lvl'].some(i=>$(i).value))filterDE()}
+function filterDE(){const q=$('df-q').value.trim(),p=$('df-pos').value,s=$('df-sec').value,l=$('df-lvl').value,f=D.filter(c=>(!p||c.position===p)&&(!s||c.section===s)&&(!l||c.level===l)&&c.status!=='absent'&&(!q||matchCrew(c,q)));
  if(!f.length){$('de-list').innerHTML='<div class="loading">No crew</div>';return}
- $('de-list').innerHTML=f.map(c=>{const x=[];if(!p)x.push(c.position);if(!s)x.push(c.section);if(!l)x.push(c.level);return'<div class="crew-item"><span class="n">'+esc(c.name)+'</span>'+(x.length?'<span class="m">'+esc(x.join(' · '))+'</span>':'')+'</div>'}).join('')}
+ $('de-list').innerHTML=f.map(c=>{const x=[];if(!p)x.push(c.position);if(!s)x.push(c.section);if(!l)x.push(c.level);return'<div class="crew-item" style="cursor:pointer" data-k="'+esc(c.key)+'"><span><span class="n">'+esc(c.name)+'</span>'+(x.length?'<br><span class="m">'+esc(x.join(' · '))+'</span>':'')+'</span>'+sb(c.status)+'</div>'}).join('')}
 function tagSearch(){const tag=$('inp-dtag').value.trim();if(!tag)return;const c=findTag(tag),ct=$('tag-result');ct.style.display='block';
- if(c){TK=c.key;ct.innerHTML='<div class="card"><div class="info-row"><span class="info-label">Name</span><span class="info-value">'+esc(c.name)+'</span></div><div class="info-row"><span class="info-label">Position</span><span class="info-value"><span class="pos">'+esc(c.position)+'</span></span></div><div class="info-row"><span class="info-label">Section · Level</span><span class="info-value">'+esc(c.section)+' · '+esc(c.level)+'</span></div><div class="info-row"><span class="info-label">Tag</span><span class="info-value" style="color:#6366f1">'+esc(c.tag)+'</span></div><div class="info-row"><span class="info-label">Status</span><span class="info-value">'+sb(c.status)+'</span></div>'+(c.status==='checked_in'&&CO?'<button class="btn btn-yellow" style="margin-top:12px" onclick="tagOut()">🔄 Check Out</button>':'')+'</div>'}
+ if(c){TK=c.key;ct.innerHTML='<div class="card"><div class="info-row"><span class="info-label">Name</span><span class="info-value">'+esc(c.name)+'</span></div><div class="info-row"><span class="info-label">Position</span><span class="info-value"><span class="pos">'+esc(c.position)+'</span></span></div><div class="info-row"><span class="info-label">Section · Level</span><span class="info-value">'+esc(c.section)+' · '+esc(c.level)+'</span></div><div class="info-row"><span class="info-label">Tag</span><span class="info-value" style="color:#6366f1">'+esc(c.tag)+'</span></div><div class="info-row"><span class="info-label">Status</span><span class="info-value">'+sb(c.status)+'</span></div>'+(c.status==='checked_in'&&CO?'<button class="btn btn-yellow" style="margin-top:12px" onclick="tagOut()">🔄 Check Out</button>':'')+'<button class="btn btn-outline" onclick="showCrew(findKey(TK))">💬 Comment / Details</button></div>'}
  else ct.innerHTML='<div class="alert alert-error">Tag not found</div>'}
 function tagOut(){const c=findKey(TK);if(!c||c.status!=='checked_in')return;const ct=myTime();enq('checkOut',{key:c.key,ic:c.ic,ct});c.status='checked_out';c.cout=ct;persistD();ok('🔄 '+c.name+' out');flush();tagSearch()}
 
@@ -407,12 +417,15 @@ function renderPos(){const pos={};
 
 async function toggleCO(){try{const r=await api('toggleCheckout',{eventCode:E.c,token:E.at});if(r.success){CO=r.enabled;$('co-tog').classList.toggle('on',CO);$('co-lbl').textContent=CO?'On — Counter can checkout':'Off'}else if(r.code==='AUTH')adminLost();else bad(r.message)}catch(e){bad('No connection')}}
 
-async function adminTagSearch(){const tag=$('inp-atag').value.trim();if(!tag)return;const c=$('atag-r');c.style.display='block';
- try{const r=await api('getCrewByTag',{eventCode:E.c,tag,token:E.at});
-  if(r.code==='AUTH')return adminLost();
-  if(r.success){AK=r.key;AI=r.ic;c.innerHTML='<div style="margin-top:12px"><div class="info-row"><span class="info-label">Name</span><span class="info-value">'+esc(r.name)+'</span></div><div class="info-row"><span class="info-label">IC</span><span class="info-value">'+esc(fmtIC(r.ic))+'</span></div><div class="info-row"><span class="info-label">Phone</span><span class="info-value">'+esc(fmtPhone(r.phone))+'</span></div><div class="info-row"><span class="info-label">Position</span><span class="info-value"><span class="pos">'+esc(r.position)+'</span></span></div><div class="info-row"><span class="info-label">Status</span><span class="info-value">'+sb(r.status)+'</span></div>'+(r.cmt?'<div class="comment-box" style="margin-top:8px">📝 '+esc(r.cmt)+'</div>':'')+'<textarea id="adm-ncmt" placeholder="Comment..." style="margin-top:8px"></textarea><button class="btn btn-primary" onclick="doCmt(\'admin\')" style="margin-top:4px">💾 Save</button><div id="adm-cmsg" class="alert" style="display:none;margin-top:8px"></div><div style="margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0"><input type="text" id="bl-reason" placeholder="Blacklist reason..."><button class="btn btn-danger btn-sm" onclick="doBlacklist()" style="margin-top:4px">⚫ Add to Blacklist</button><div id="bl-msg" class="alert" style="display:none;margin-top:8px"></div></div></div>'}
-  else c.innerHTML='<div class="alert alert-error" style="margin-top:8px">'+esc(r.message)+'</div>'}
- catch(e){c.innerHTML='<div class="alert alert-error" style="margin-top:8px">No connection. Try again.</div>'}}
+function matchCrew(c,q){const l=q.toLowerCase(),d=l.replace(/[-\s]/g,'');return String(c.name).toLowerCase().includes(l)||(/^\d{4,}$/.test(d)&&(nic(c.ic).includes(d)||String(c.phone||'').replace(/\D/g,'').includes(d)))||(!!c.tag&&tagN(c.tag)===tagN(q))}
+function adminFind(){const q=$('inp-atag').value.trim();if(!q)return;const c=$('atag-r');c.style.display='block';
+ const m=AC.filter(x=>matchCrew(x,q));
+ if(!m.length){c.innerHTML='<div class="alert alert-error" style="margin-top:8px">'+(AC.length?'No crew found':'List not loaded — tap Refresh')+'</div>';return}
+ if(m.length===1)return adminShow(m[0].key);
+ c.innerHTML='<div style="margin-top:8px">'+m.slice(0,20).map(x=>'<div class="crew-item" style="cursor:pointer" data-k="'+esc(x.key)+'" onclick="adminShow(this.dataset.k)"><span><span class="n">'+esc(x.name)+'</span><br><span class="m">'+esc(x.position)+' · IC '+esc(nic(x.ic).slice(-4))+'</span></span>'+sb(x.status)+'</div>').join('')+(m.length>20?'<p class="loading">'+m.length+' found — type more to narrow down</p>':'')+'</div>'}
+function adminShow(key){const r=AC.find(x=>x.key===key);if(!r)return;const c=$('atag-r');AK=r.key;AI=r.ic;
+ const row=(l,v)=>'<div class="info-row"><span class="info-label">'+l+'</span><span class="info-value">'+v+'</span></div>';
+ c.innerHTML='<div style="margin-top:12px"><div class="info-row"><span class="info-label">Name</span><span class="info-value">'+esc(r.name)+'</span></div><div class="info-row"><span class="info-label">IC</span><span class="info-value">'+esc(fmtIC(r.ic))+'</span></div><div class="info-row"><span class="info-label">Phone</span><span class="info-value">'+esc(fmtPhone(r.phone))+'</span></div><div class="info-row"><span class="info-label">Position</span><span class="info-value"><span class="pos">'+esc(r.position)+'</span></span></div><div class="info-row"><span class="info-label">Status</span><span class="info-value">'+sb(r.status)+'</span></div>'+(r.tag?row('Tag',esc(r.tag)):'')+(r.cmt?'<div class="comment-box" style="margin-top:8px">📝 '+esc(r.cmt)+'</div>':'')+'<textarea id="adm-ncmt" placeholder="Comment..." style="margin-top:8px"></textarea><button class="btn btn-primary" onclick="doCmt(\'admin\')" style="margin-top:4px">💾 Save</button><div id="adm-cmsg" class="alert" style="display:none;margin-top:8px"></div><div style="margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0"><input type="text" id="bl-reason" placeholder="Blacklist reason..."><button class="btn btn-danger btn-sm" onclick="doBlacklist()" style="margin-top:4px">⚫ Add to Blacklist</button><div id="bl-msg" class="alert" style="display:none;margin-top:8px"></div></div></div>'}
 
 async function doReplace(){const g=i=>$(i).value.trim(),o=g('r-oic'),n=g('r-nn'),ni=g('r-nic'),rf=g('r-ref');
  if(!o||!n||!ni||!rf)return mg('r-msg','Fill Original IC, Name, IC & Referral','error');
@@ -462,6 +475,9 @@ $('bl-list').addEventListener('click',async e=>{const b=e.target.closest('.rs');
  try{const r=await api('unblacklistCrew',{eventCode:E.c,ic:b.dataset.ic,token:E.at});r.success?ok(r.message):bad(r.message);if(r.success){loadBlacklist();loadAdmin(true)}}catch(x){bad('No connection')}});
 
 document.addEventListener('keydown',e=>{if(e.key==='Enter'){const s=document.querySelector('.screen.active').id;if(s==='s-home')doVerify();else if(s==='s-crew1')crewLogin();else if(s==='s-clogin')counterLogin();else if(s==='s-alogin')adminLogin()}});
+
+$('s-counter').appendChild($('cinfo'));
+$('de-list').addEventListener('click',e=>{const r=e.target.closest('[data-k]'),c=r&&findKey(r.dataset.k);if(c)showCrew(c)});
 
 // ===== start: restore session AFTER deferred libraries have loaded =====
 window.addEventListener('DOMContentLoaded',()=>{
